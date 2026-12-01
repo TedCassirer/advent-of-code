@@ -42,14 +42,27 @@ def solve_with_example_input(
         )
 
 
-def solve_with_input(year: int, day: int, input_data: str, *, answer_a: object, answer_b: object = None) -> None:
+def solve_with_input(
+    year: int,
+    day: int,
+    input_data: str,
+    *,
+    answer_a: object,
+    answer_b: object = None,
+    show_input: bool = True,
+) -> bool:
     mod = load_module(year, day)
-    print(f"\n{input_data}\n")
+    if show_input:
+        print(f"\n{input_data}\n")
+    matches = True
     if answer_a is not None:
         part_a_result = str(mod.part_a(input_data))
         correct = part_a_result == str(answer_a)
+        matches &= correct
         print(f"{'❌✅'[correct]} [Part A] Actual: {part_a_result} - Expected: {answer_a}")
     if answer_b is not None:
         part_b_result = str(mod.part_b(input_data))
         correct = part_b_result == str(answer_b)
+        matches &= correct
         print(f"{'❌✅'[correct]} [Part B] Actual: {part_b_result} - Expected: {answer_b}\n")
+    return matches

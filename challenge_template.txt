@@ -1,11 +1,13 @@
 # https://adventofcode.com/{year}/day/{day}
 
-def part_a(input: str) -> int:
-    pass
+
+def part_a(input: str) -> int | None:
+    return None
 
 
-def part_b(input: str) -> int:
-    pass
+def part_b(input: str) -> int | None:
+    return None
+
 
 if __name__ == "__main__":
     from aoc_cas.util import solve_with_example_input

@@ -2,7 +2,7 @@ def part_a(data):
     earliest, schedules = data.splitlines()
     earliest = int(earliest)
     schedules = [int(busId) for busId in schedules.split(",") if busId != "x"]
-    busToTake = min(schedules, key=lambda busId: (-earliest % busId))
+    busToTake = min(schedules, key=lambda busId: -earliest % busId)
     return busToTake * (-earliest % busToTake)
 
 
