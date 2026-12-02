@@ -45,6 +45,10 @@ def part_a(data, decksize=10007):
     return deck.index(2019)
 
 
+def example_part_a(data: str) -> list[int]:
+    return doTheThing(list(range(10)), data.splitlines())
+
+
 def part_b(data):
     deckSize = 119315717514047
     iterations = 101741582076661

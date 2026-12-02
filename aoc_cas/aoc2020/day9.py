@@ -38,11 +38,19 @@ def findEncryptionWeakness(numbers, preamble):
             return smallest + largest
 
 
-def part_a(data):
+def part_a(data, preamble=25):
     numbers = [int(n) for n in data.splitlines()]
-    return numbers[findWeakness(numbers, 25)]
+    return numbers[findWeakness(numbers, preamble)]
 
 
-def part_b(data):
+def part_b(data, preamble=25):
     numbers = [int(n) for n in data.splitlines()]
-    return findEncryptionWeakness(numbers, 25)
+    return findEncryptionWeakness(numbers, preamble)
+
+
+def example_part_a(data: str) -> int:
+    return part_a(data, preamble=5)
+
+
+def example_part_b(data: str) -> int | None:
+    return part_b(data, preamble=5)

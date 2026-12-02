@@ -10,6 +10,8 @@ def part_b(input: str) -> int | None:
 
 
 if __name__ == "__main__":
-    from aoc_cas.util import solve_with_example_input
+    from pathlib import Path
 
-    solve_with_example_input(year={year}, day={day})
+    from aoc_cas.util import run_puzzle
+
+    run_puzzle(year={year}, day={day}, root=Path(__file__).resolve().parents[2])

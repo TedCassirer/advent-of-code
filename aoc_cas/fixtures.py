@@ -6,6 +6,10 @@ from aocd.examples import Example
 EXAMPLE_SEPARATOR = "\n===\n"
 
 
+def fixture_path(root: Path, year: int, day: int) -> Path:
+    return root / "tests" / "fixtures" / str(year) / f"{day}.txt"
+
+
 def read_examples(path: Path) -> list[Example]:
     examples = []
     for index, group in enumerate(path.read_text(encoding="utf-8").split(EXAMPLE_SEPARATOR), start=1):

@@ -6,8 +6,8 @@ from aocd.models import Puzzle
 from aocd.utils import AOC_TZ, atomic_write_file
 
 from . import plugin
-from .fixtures import format_examples, read_examples
-from .util import solve_with_input
+from .fixtures import fixture_path, format_examples, read_examples
+from .util import check_example_answers
 
 
 @click.group()
@@ -23,10 +23,6 @@ def checkout_root() -> Path:
     raise click.ClickException("Run this command inside the Advent of Code checkout.")
 
 
-def fixture_path(root: Path, year: int, day: int) -> Path:
-    return root / "tests" / "fixtures" / str(year) / f"{day}.txt"
-
-
 def check_saved_examples(year: int, day: int) -> None:
     path = fixture_path(checkout_root(), year, day)
     try:
@@ -38,16 +34,7 @@ def check_saved_examples(year: int, day: int) -> None:
     except (OSError, ValueError) as error:
         raise click.ClickException(str(error)) from error
 
-    all_match = True
-    for index, example in enumerate(examples, start=1):
-        click.echo(f"Example {index}")
-        if example.answer_a is None and example.answer_b is None:
-            click.echo("No expected answers recorded.")
-            continue
-        all_match &= solve_with_input(
-            year, day, example.input_data, answer_a=example.answer_a, answer_b=example.answer_b, show_input=False
-        )
-    if not all_match:
+    if not check_example_answers(year, day, examples):
         raise click.ClickException("Some example answers did not match.")
 
 

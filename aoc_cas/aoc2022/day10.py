@@ -31,7 +31,7 @@ def part_a(data):
     return out
 
 
-def part_b(data):
+def render_display(data: str) -> str:
     circuit = Circuit()
     crt = [["."] * 40 for _ in range(6)]
     for i, strength in enumerate(circuit.runInstructions(data)):
@@ -40,7 +40,15 @@ def part_b(data):
         if abs(x - strength) <= 1:
             crt[y][x] = "#"
 
-    display = "\n".join(("".join(row) for row in crt))
+    return "\n".join("".join(row) for row in crt)
+
+
+def example_part_b(data: str) -> str:
+    return render_display(data).replace("\n", "/")
+
+
+def part_b(data):
+    display = render_display(data)
     print()
     print(display)
     expected = """

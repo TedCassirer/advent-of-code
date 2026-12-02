@@ -12,23 +12,23 @@ class Piece:
     def area(self) -> int:
         return len(self.shape)
 
-    def rotations(self) -> list[tuple[tuple[int, int], ...]]:
-        rotations = {tuple(sorted(self.shape))}
-        current = self.shape
-        for _ in range(3):
-            rotated: list[tuple[int, int]] = []
-            for y, x in current:
-                rotated.append((x, -y))
-            current = rotated
-            rotations.add(tuple(sorted(current)))
-        return list(tuple(rotations))
+    def orientations(self) -> list[tuple[tuple[int, int], ...]]:
+        orientations = set()
+        for reflection in (1, -1):
+            cells = [(y, reflection * x) for y, x in self.shape]
+            for _ in range(4):
+                # Anchor each orientation at its first filled cell in row order.
+                top, left = min(cells)
+                orientations.add(tuple(sorted((y - top, x - left) for y, x in cells)))
+                cells = [(x, -y) for y, x in cells]
+        return sorted(orientations)
 
 
 @dataclasses.dataclass(frozen=True)
 class Region:
     height: int
     width: int
-    required_pieces: tuple[int, int, int, int, int]
+    required_pieces: tuple[int, ...]
 
     @property
     def area(self) -> int:
@@ -57,9 +57,61 @@ def parse_input(input: str) -> tuple[list[Piece], list[Region]]:
         height_str, width_str = dim_str.split("x")
         height, width = int(height_str), int(width_str)
         required_pieces = tuple(int(n) for n in req_str.split(" "))
-        regions.append(Region(height, width, tuple[int, int, int, int, int](required_pieces)))
+        regions.append(Region(height, width, required_pieces))
 
     return pieces, regions
+
+
+def can_pack(pieces: list[Piece], region: Region) -> bool:
+    # Scan along the shorter dimension to keep the bit masks small.
+    width = min(region.height, region.width)
+    height = max(region.height, region.width)
+    orientations = [piece.orientations() if count else [] for piece, count in zip(pieces, region.required_pieces)]
+    placements: list[list[tuple[int, ...]]] = []
+    for cell in range(region.area):
+        row, column = divmod(cell, width)
+        placements.append(
+            [
+                tuple(
+                    sum(1 << (y * width + x) for y, x in shape)
+                    for shape in piece_orientations
+                    if all(0 <= row + y < height and 0 <= column + x < width for y, x in shape)
+                )
+                for piece_orientations in orientations
+            ]
+        )
+
+    pending = [(0, 0, region.required_pieces)]
+    seen: set[tuple[int, int, tuple[int, ...]]] = set()
+    while pending:
+        cell, occupied, remaining = pending.pop()
+        if not any(remaining):
+            return True
+
+        # Bit zero represents the current cell. Discard cells already covered.
+        while occupied & 1:
+            cell += 1
+            occupied >>= 1
+        state = cell, occupied, remaining
+        if cell == region.area or state in seen:
+            continue
+        seen.add(state)
+
+        # Leave the cell empty only if all remaining presents could still fit.
+        free_area = region.area - cell - occupied.bit_count()
+        required_area = sum(piece.area * count for piece, count in zip(pieces, remaining))
+        if free_area > required_area:
+            pending.append((cell + 1, occupied >> 1, remaining))
+
+        for index, count in enumerate(remaining):
+            if count == 0:
+                continue
+            fewer = remaining[:index] + (count - 1,) + remaining[index + 1 :]
+            for placement in placements[cell][index]:
+                if occupied & placement == 0:
+                    pending.append((cell + 1, (occupied | placement) >> 1, fewer))
+
+    return False
 
 
 def part_a(input: str) -> int:
@@ -80,8 +132,8 @@ def part_a(input: str) -> int:
             ans += 1
             continue
 
-        # Real input data has no such regions
-        print(f"Region needs further analysis: {region}")
+        if can_pack(pieces, region):
+            ans += 1
 
     return ans
 

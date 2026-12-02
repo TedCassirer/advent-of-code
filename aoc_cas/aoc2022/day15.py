@@ -56,6 +56,14 @@ def part_b(data, searchSpace=4000000):
             x = max(x, right_bound)
 
 
+def example_part_a(data: str) -> int:
+    return part_a(data, row=10)
+
+
+def example_part_b(data: str) -> int | None:
+    return part_b(data, searchSpace=20)
+
+
 if __name__ == "__main__":
     from aocd import get_data
 
